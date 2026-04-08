@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Game Perpustakaan</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background-image: url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da');
+    background-size: cover;
+    color: white;
+}
+
+h1 {
+    background: rgba(0,0,0,0.6);
+    padding: 10px;
+}
+
+#score, #timer {
+    font-size: 20px;
+    background: rgba(0,0,0,0.6);
+    padding: 10px;
+    margin: 5px;
+}
+
+#startBtn {
+    padding: 15px 25px;
+    font-size: 20px;
+    background: green;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 50px;
+}
+
+.book, .shelf {
+    display: none; /* SEMBUNYI DULU */
+}
+
+.book {
+    padding: 10px;
+    margin: 10px;
+    background: lightblue;
+    color: black;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.shelf {
+    width: 150px;
+    height: 100px;
+    margin: 10px;
+    background: brown;
+    color: white;
+    line-height: 100px;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+.selected {
+    border: 3px solid yellow;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📚 Game Rapihin Buku</h1>
+
+<button id="startBtn">▶️ Mulai Game</button>
+
+<div id="timer" style="display:none;">Waktu: 10</div>
+<div id="score" style="display:none;">Benar: 0 | Salah: 0</div>
+
+<div id="books">
+    <div class="book" data-subject="Matematika">📘 Matematika</div>
+    <div class="book" data-subject="IPA">📗 IPA</div>
+    <div class="book" data-subject="Bahasa">📕 Bahasa</div>
+    <div class="book" data-subject="IPS">📙 IPS</div>
+</div>
+
+<div id="shelves">
+    <div class="shelf" data-subject="Matematika">Matematika</div>
+    <div class="shelf" data-subject="IPA">IPA</div>
+    <div class="shelf" data-subject="Bahasa">Bahasa</div>
+    <div class="shelf" data-subject="IPS">IPS</div>
+</div>
+
+<script>
+let selectedBook = null;
+let benar = 0;
+let salah = 0;
+let waktu = 10;
+let countdown;
+
+const books = document.querySelectorAll(".book");
+const shelves = document.querySelectorAll(".shelf");
+const scoreText = document.getElementById("score");
+const timerText = document.getElementById("timer");
+const startBtn = document.getElementById("startBtn");
+
+// TOMBOL MULAI
+startBtn.onclick = () => {
+    startBtn.style.display = "none";
+
+    // tampilkan game
+    books.forEach(b => b.style.display = "inline-block");
+    shelves.forEach(s => s.style.display = "inline-block");
+    scoreText.style.display = "block";
+    timerText.style.display = "block";
+
+    // mulai timer
+    countdown = setInterval(() => {
+        waktu--;
+        timerText.innerText = "Waktu: " + waktu;
+
+        if (waktu <= 0) {
+            clearInterval(countdown);
+            alert("Waktu habis! Kamu kalah ❌");
+            location.reload();
+        }
+    }, 1000);
+};
+
+// klik buku
+books.forEach(book => {
+    book.onclick = () => {
+        books.forEach(b => b.classList.remove("selected"));
+        book.classList.add("selected");
+        selectedBook = book;
+    }
+});
+
+// klik rak
+shelves.forEach(shelf => {
+    shelf.onclick = () => {
+        if (!selectedBook) {
+            alert("Pilih buku dulu!");
+            return;
+        }
+
+        if (selectedBook.dataset.subject === shelf.dataset.subject) {
+            benar++;
+            selectedBook.remove();
+        } else {
+            salah++;
+        }
+
+        selectedBook = null;
+        scoreText.innerText = `Benar: ${benar} | Salah: ${salah}`;
+
+        if (document.querySelectorAll(".book").length === 0) {
+            clearInterval(countdown);
+            alert("Kamu menang! 🎉");
+            location.reload();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
